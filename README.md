@@ -22,8 +22,8 @@ set. Named after Prometheus, who took fire from the gods and gave it to everyone
 ## Install
 
 Download `Promethea-<version>-Setup.exe` from [Releases](../../releases) and run it. It installs
-for your account only, so it doesn't ask for admin rights. It can set Promethea to open `.torrent`
-files and magnet links.
+for all users by default, which asks for admin rights; the first screen also offers your account
+only. It can set Promethea to open `.torrent` files and magnet links.
 
 The installer isn't code-signed yet, so Windows SmartScreen will say it "protected your PC".
 Choose **More info → Run anyway**.

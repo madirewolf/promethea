@@ -12,8 +12,9 @@ AppPublisher=Promethea
 VersionInfoVersion={#AppVersion}
 DefaultDirName={autopf}\Promethea
 DisableProgramGroupPage=yes
-; Installs for the current user without asking for admin rights; the first page offers all users.
-PrivilegesRequired=lowest
+; Installs for all users by default, as other torrent clients do; the first page also offers the
+; current user only, which needs no admin rights.
+PrivilegesRequired=admin
 PrivilegesRequiredOverridesAllowed=dialog
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -61,6 +62,18 @@ Root: HKA; Subkey: "Software\Classes\magnet"; ValueType: string; ValueData: "URL
 Root: HKA; Subkey: "Software\Classes\magnet"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""; Tasks: magnetlinks
 Root: HKA; Subkey: "Software\Classes\magnet\DefaultIcon"; ValueType: string; ValueData: """{app}\Promethea.exe"",0"; Tasks: magnetlinks
 Root: HKA; Subkey: "Software\Classes\magnet\shell\open\command"; ValueType: string; ValueData: """{app}\Promethea.exe"" ""%1"""; Tasks: magnetlinks
+Root: HKA; Subkey: "Software\Classes\Promethea.Magnet"; ValueType: string; ValueData: "URL:Magnet link"; Flags: uninsdeletekey; Tasks: magnetlinks
+Root: HKA; Subkey: "Software\Classes\Promethea.Magnet"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""; Tasks: magnetlinks
+Root: HKA; Subkey: "Software\Classes\Promethea.Magnet\DefaultIcon"; ValueType: string; ValueData: """{app}\Promethea.exe"",0"; Tasks: magnetlinks
+Root: HKA; Subkey: "Software\Classes\Promethea.Magnet\shell\open\command"; ValueType: string; ValueData: """{app}\Promethea.exe"" ""%1"""; Tasks: magnetlinks
+; "Open with" on any Promethea.exe makes this the target; point it at the installed copy.
+Root: HKA; Subkey: "Software\Classes\Applications\Promethea.exe\shell\open\command"; ValueType: string; ValueData: """{app}\Promethea.exe"" ""%1"""; Flags: uninsdeletekey
+; Windows 11 lists an app under "Choose an app" and Default apps only if it declares these.
+Root: HKA; Subkey: "Software\Promethea\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "Promethea"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Promethea\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "A fast, uncluttered BitTorrent client"
+Root: HKA; Subkey: "Software\Promethea\Capabilities\FileAssociations"; ValueType: string; ValueName: ".torrent"; ValueData: "Promethea.Torrent"; Tasks: torrentfiles
+Root: HKA; Subkey: "Software\Promethea\Capabilities\URLAssociations"; ValueType: string; ValueName: "magnet"; ValueData: "Promethea.Magnet"; Tasks: magnetlinks
+Root: HKA; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "Promethea"; ValueData: "Software\Promethea\Capabilities"; Flags: uninsdeletevalue
 
 [Run]
 Filename: "{app}\Promethea.exe"; Description: "{cm:LaunchProgram,Promethea}"; Flags: nowait postinstall skipifsilent

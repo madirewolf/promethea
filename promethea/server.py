@@ -755,7 +755,20 @@ class Server:
             for src in body.get("sources", []) or []:
                 if isinstance(src, str) and src.strip():
                     await attempt(src.strip(), text_source(src.strip()))
+        if added:
+            self._remember_folder(options)
         return ok({"added": added, "errors": errors, "duplicates": duplicates})
+
+    def _remember_folder(self, options: AddOptions) -> None:
+        """Until the user picks a default folder in Settings, the last one they add to becomes it."""
+        dl = self.prefs["downloads"]
+        auto = options.autoTMM if options.autoTMM is not None else dl["autoTMM"]
+        # Moving the default moves automatic-mode torrents' files, so leave it alone if any use it.
+        if auto or not options.savePath or any(e.meta.autoTMM for e in self.engine.entries.values()):
+            return
+        if self.prefs.remember_save_path(options.savePath):
+            self.engine.apply_prefs({("downloads", "savePath")})
+            self.hub.emit("prefs", self.prefs.public())
 
     async def action(self, request: web.Request) -> web.Response:
         body = await self._body(request)

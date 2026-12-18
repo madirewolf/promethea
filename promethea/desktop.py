@@ -244,8 +244,7 @@ class DesktopApp:
         with self._lock:
             self._quitting = True
         # A second launch now waits for this one to finish instead of handing it sources.
-        with contextlib.suppress(OSError):
-            self.instance.info_path.unlink()
+        self.instance.withdraw()
         if self.tray is not None:
             with contextlib.suppress(Exception):
                 self.tray.visible = False

@@ -63,6 +63,8 @@ def _defaults() -> dict[str, Any]:
         },
         "downloads": {
             "savePath": save,
+            # False until the user picks a default in Settings; until then the last folder used becomes it.
+            "savePathCustom": False,
             "useIncompletePath": False,
             "incompletePath": str(Path(save) / "Incomplete"),
             "appendExtension": False,
@@ -290,6 +292,11 @@ class Prefs:
                                 self.data[section][key] = _coerce(value, self.data[section][key])
                             except ValueError:
                                 log.warning("ignoring invalid stored pref %s.%s", section, key)
+        if isinstance(stored, dict) and "savePathCustom" not in (stored.get("downloads") or {}):
+            # Settings from before this flag: a changed default was the user's choice.
+            d = self.data["downloads"]
+            d["savePathCustom"] = os.path.normcase(os.path.abspath(d["savePath"])) != \
+                os.path.normcase(os.path.abspath(str(default_download_dir())))
         if not stored:
             self.save()
 
@@ -336,11 +343,25 @@ class Prefs:
                 if new != staged[section][key]:
                     staged[section][key] = new
                     changed.add((section, key))
+        if ("downloads", "savePath") in changed and "savePathCustom" not in (patch.get("downloads") or {}):
+            if not staged["downloads"]["savePathCustom"]:
+                staged["downloads"]["savePathCustom"] = True
+                changed.add(("downloads", "savePathCustom"))
         _validate(staged)
         self.data = staged
         if changed:
             self.save()
         return changed
+
+    def remember_save_path(self, path: str) -> bool:
+        """Make `path` the default save folder if the user never chose one. True if it changed."""
+        d = self.data["downloads"]
+        path = path.strip()
+        if d["savePathCustom"] or not path or os.path.normcase(path) == os.path.normcase(d["savePath"]):
+            return False
+        d["savePath"] = path
+        self.save()
+        return True
 
 
 def _validate(d: dict[str, Any]) -> None:

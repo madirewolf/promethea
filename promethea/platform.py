@@ -188,18 +188,28 @@ def associate_files() -> None:
 
     cmd = _launch_command() + ' "%1"'
     root = winreg.HKEY_CURRENT_USER
-    with winreg.CreateKey(root, r"Software\Classes\Promethea.Torrent") as k:
-        winreg.SetValueEx(k, "", 0, winreg.REG_SZ, "Torrent file")
-    with winreg.CreateKey(root, r"Software\Classes\Promethea.Torrent\shell\open\command") as k:
-        winreg.SetValueEx(k, "", 0, winreg.REG_SZ, cmd)
-    with winreg.CreateKey(root, r"Software\Classes\.torrent") as k:
-        winreg.SetValueEx(k, "", 0, winreg.REG_SZ, "Promethea.Torrent")
-        winreg.SetValueEx(k, "Content Type", 0, winreg.REG_SZ, "application/x-bittorrent")
-    with winreg.CreateKey(root, r"Software\Classes\magnet") as k:
-        winreg.SetValueEx(k, "", 0, winreg.REG_SZ, "URL:Magnet link")
-        winreg.SetValueEx(k, "URL Protocol", 0, winreg.REG_SZ, "")
-    with winreg.CreateKey(root, r"Software\Classes\magnet\shell\open\command") as k:
-        winreg.SetValueEx(k, "", 0, winreg.REG_SZ, cmd)
+
+    def put(subkey: str, values: dict[str, str]) -> None:
+        with winreg.CreateKey(root, subkey) as k:
+            for name, data in values.items():
+                winreg.SetValueEx(k, name, 0, winreg.REG_SZ, data)
+
+    put(r"Software\Classes\Promethea.Torrent", {"": "Torrent file"})
+    put(r"Software\Classes\Promethea.Torrent\shell\open\command", {"": cmd})
+    put(r"Software\Classes\Promethea.Magnet", {"": "URL:Magnet link", "URL Protocol": ""})
+    put(r"Software\Classes\Promethea.Magnet\shell\open\command", {"": cmd})
+    put(r"Software\Classes\.torrent", {"": "Promethea.Torrent", "Content Type": "application/x-bittorrent"})
+    put(r"Software\Classes\.torrent\OpenWithProgids", {"Promethea.Torrent": ""})
+    put(r"Software\Classes\magnet", {"": "URL:Magnet link", "URL Protocol": ""})
+    put(r"Software\Classes\magnet\shell\open\command", {"": cmd})
+    # Windows 11 lists an app under "Choose an app" and Default apps only if it declares these.
+    put(r"Software\Promethea\Capabilities", {
+        "ApplicationName": "Promethea",
+        "ApplicationDescription": "A fast, uncluttered BitTorrent client",
+    })
+    put(r"Software\Promethea\Capabilities\FileAssociations", {".torrent": "Promethea.Torrent"})
+    put(r"Software\Promethea\Capabilities\URLAssociations", {"magnet": "Promethea.Magnet"})
+    put(r"Software\RegisteredApplications", {"Promethea": r"Software\Promethea\Capabilities"})
     try:
         import ctypes
 
