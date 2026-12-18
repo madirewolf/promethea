@@ -77,6 +77,10 @@ powershell -ExecutionPolicy Bypass -File packaging\build.ps1
 This builds the UI, freezes the app with PyInstaller into `dist\Promethea`, and writes
 `dist\Promethea-<version>-Setup.exe`.
 
+## Privacy
+
+No accounts, ads or telemetry; your data stays on your computer. See [PRIVACY.md](PRIVACY.md) for what peers, trackers and search sites can see.
+
 ## License
 
 GPL-3.0-or-later. See [LICENSE](LICENSE). The installed app includes the licenses of the libraries
