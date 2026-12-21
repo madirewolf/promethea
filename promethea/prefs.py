@@ -14,6 +14,7 @@ from typing import Any
 
 import libtorrent as lt
 
+from . import __version__
 from .paths import default_download_dir
 from .util import atomic_write_json, read_json
 
@@ -424,7 +425,7 @@ def lt_settings(p: Prefs, *, alt_speed: bool, fingerprint: str) -> dict[str, Any
     settings: dict[str, Any] = {
         "listen_interfaces": listen,
         "peer_fingerprint": fingerprint,
-        "user_agent": "Promethea/0.1 libtorrent/" + lt.__version__,
+        "user_agent": f"Promethea/{__version__} libtorrent/{lt.__version__}",
         "alert_mask": int(
             lt.alert_category.error
             | lt.alert_category.status
